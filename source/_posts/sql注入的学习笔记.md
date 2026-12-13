@@ -2,7 +2,7 @@
 title: sql注入的学习笔记
 date: 2026-11-08 23:18:24
 categories:
-  - CTF学习
+  - 笔记
 ---
 
 # 关于sql注入的学习1

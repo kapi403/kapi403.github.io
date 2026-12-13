@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>2048 - kapi的小游戏</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #141414;
+    color: #eee;
+    font-family: -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    display: flex; justify-content: center; align-items: center;
+    min-height: 100vh; padding: 20px;
+    touch-action: none;
+  }
+  .wrap { width: 100%; max-width: 420px; }
+  .head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px; gap: 10px;
+  }
+  h1 { font-size: 26px; font-weight: 700; letter-spacing: 1px; }
+  .score {
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15);
+    border-radius: 8px; padding: 6px 12px; font-size: 13px; white-space: nowrap;
+  }
+  .score span { font-weight: 700; color: #f5c542; }
+  #restart {
+    background: #4285f4; border: none; color: #fff; border-radius: 8px;
+    padding: 8px 14px; font-size: 14px; cursor: pointer;
+  }
+  #restart:hover { background: #3367d6; }
+  #restart:active { background: #2a5bd0; }
+  .board {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+    background: rgba(255,255,255,.06); border-radius: 12px; padding: 10px;
+    aspect-ratio: 1 / 1;
+  }
+  .cell {
+    display: flex; justify-content: center; align-items: center;
+    border-radius: 8px; background: rgba(255,255,255,.05);
+    font-size: 26px; font-weight: 700; color: #fff;
+    transition: background .1s;
+  }
+  .cell.v2    { background: #3c3a36; }
+  .cell.v4    { background: #4a4640; }
+  .cell.v8    { background: #e0a030; }
+  .cell.v16   { background: #e08a30; }
+  .cell.v32   { background: #e06a30; }
+  .cell.v64   { background: #e04a30; }
+  .cell.v128  { background: #5a8fd6; }
+  .cell.v256  { background: #4a7fd6; }
+  .cell.v512  { background: #3a6fd6; }
+  .cell.v1024 { background: #2a5fd6; }
+  .cell.v2048 { background: #f5c542; color: #222; }
+  .tip { text-align: center; color: #888; font-size: 13px; margin-top: 14px; }
+  .back {
+    position: fixed; top: 16px; left: 16px;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px; border-radius: 999px;
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18);
+    color: #ddd; font-size: 14px; text-decoration: none;
+    transition: background .2s ease, transform .2s ease;
+    z-index: 10;
+  }
+  .back:hover { background: rgba(255,255,255,.18); transform: translateX(-2px); }
+</style>
+</head>
+<body>
+<a class="back" href="/games/"><span>←</span> 小游戏</a>
+<div class="wrap">
+  <div class="head">
+    <h1>2048</h1>
+    <div class="score">分数 <span id="score">0</span></div>
+    <button id="restart">重开</button>
+  </div>
+  <div id="board" class="board"></div>
+  <p class="tip">方向键或滑动操作 · 合并相同数字</p>
+</div>
+
+<script>
+(function () {
+  var N = 4;
+  var grid, score, over;
+  var boardEl = document.getElementById('board');
+  var scoreEl = document.getElementById('score');
+
+  function init() {
+    grid = [];
+    for (var r = 0; r < N; r++) {
+      grid.push([]);
+      for (var c = 0; c < N; c++) grid[r].push(0);
+    }
+    score = 0;
+    over = false;
+    add();
+    add();
+    render();
+  }
+
+  function add() {
+    var empty = [];
+    for (var r = 0; r < N; r++)
+      for (var c = 0; c < N; c++)
+        if (!grid[r][c]) empty.push([r, c]);
+    if (!empty.length) return;
+    var p = empty[Math.floor(Math.random() * empty.length)];
+    grid[p[0]][p[1]] = Math.random() < 0.9 ? 2 : 4;
+  }
+
+  function render() {
+    boardEl.innerHTML = '';
+    for (var r = 0; r < N; r++) {
+      for (var c = 0; c < N; c++) {
+        var v = grid[r][c];
+        var d = document.createElement('div');
+        d.className = 'cell' + (v ? ' v' + Math.min(v, 2048) : '');
+        d.textContent = v || '';
+        boardEl.appendChild(d);
+      }
+    }
+    scoreEl.textContent = score;
+  }
+
+  function slide(row) {
+    var arr = row.filter(function (x) { return x; });
+    for (var i = 0; i < arr.length - 1; i++) {
+      if (arr[i] === arr[i + 1]) {
+        arr[i] *= 2;
+        score += arr[i];
+        arr.splice(i + 1, 1);
+      }
+    }
+    while (arr.length < N) arr.push(0);
+    return arr;
+  }
+
+  function transpose(g) {
+    return g[0].map(function (_, c) {
+      return g.map(function (r) { return r[c]; });
+    });
+  }
+
+  function move(dir) {
+    if (over) return;
+    var before = JSON.stringify(grid);
+    if (dir === 'left') {
+      grid = grid.map(function (r) { return slide(r); });
+    } else if (dir === 'right') {
+      grid = grid.map(function (r) { return slide(r.slice().reverse()).reverse(); });
+    } else if (dir === 'up') {
+      grid = transpose(transpose(grid).map(function (r) { return slide(r); }));
+    } else if (dir === 'down') {
+      grid = transpose(transpose(grid).map(function (r) { return slide(r.slice().reverse()).reverse(); }));
+    }
+    if (JSON.stringify(grid) !== before) {
+      add();
+      render();
+      checkOver();
+    }
+  }
+
+  function checkOver() {
+    for (var r = 0; r < N; r++) {
+      for (var c = 0; c < N; c++) {
+        if (!grid[r][c]) return;
+        if (c < N - 1 && grid[r][c] === grid[r][c + 1]) return;
+        if (r < N - 1 && grid[r][c] === grid[r + 1][c]) return;
+      }
+    }
+    over = true;
+    setTimeout(function () { alert('游戏结束！分数：' + score); }, 100);
+  }
+
+  // 键盘
+  document.addEventListener('keydown', function (e) {
+    var map = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down',
+      a: 'left', d: 'right', w: 'up', s: 'down', A: 'left', D: 'right', W: 'up', S: 'down' };
+    if (map[e.key]) { e.preventDefault(); move(map[e.key]); }
+  });
+
+  // 触摸滑动
+  var sx = 0, sy = 0;
+  boardEl.addEventListener('touchstart', function (e) {
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+  }, { passive: true });
+  boardEl.addEventListener('touchend', function (e) {
+    var dx = e.changedTouches[0].clientX - sx;
+    var dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) < 20 && Math.abs(dy) < 20) return;
+    if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 'right' : 'left');
+    else move(dy > 0 ? 'down' : 'up');
+  });
+
+  document.getElementById('restart').addEventListener('click', init);
+
+  init();
+})();
+</script>
+</body>
+</html>

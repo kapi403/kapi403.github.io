@@ -14,19 +14,21 @@ nav:
   fixed: false
 
 menu:
-  首页: / || fas fa-home
-  归档: /archives/ || fas fa-archive
-  分类: /categories/ || fas fa-folder-open
-  标签: /tags/ || fas fa-tags
-  关于: /about/ || fas fa-user
-  友链: /links/ || fas fa-link
+  # 暂时关闭右上角菜单（按需求隐藏）
+  # 首页: / || fas fa-home
+  # 归档: /archives/ || fas fa-archive
+  # 分类: /categories/ || fas fa-folder-open
+  # 标签: /tags/ || fas fa-tags
+  # 关于: /about/ || fas fa-user
+  # 友链: /links/ || fas fa-link
 
 # ---------- 社交图标 ----------
 social:
   fab fa-github: "https://github.com/kapi403 || GitHub || #24292e"
+  fab fa-bilibili: "https://space.bilibili.com/3546605932252063 || Bilibili || #00A1D6"
 
 # ---------- 图像 ----------
-favicon: /img/favicon.ico
+favicon: /img/favicon.png
 
 avatar:
   img: /img/avatar.jpg
@@ -54,13 +56,11 @@ index_top_img_height:
 
 subtitle:
   enable: true
-  effect: true
+  effect: false
   typed_option:
   source: false
   sub:
-    - 欢迎来到 kapi 的隐秘小屋
-    - 记录一些东西，慢慢写
-    - 作业 / CTF / 折腾日志
+    - 博客
 
 index_layout: 3
 
@@ -109,11 +109,11 @@ footer:
   copyright:
     enable: true
     version: true
-  custom_text: '本站由 <a href="https://hexo.io/">Hexo</a> + <a href="https://butterfly.js.org/">Butterfly</a> 驱动 · 托管于 <a href="https://pages.github.com/">GitHub Pages</a>'
+  custom_text: '<div style="margin-bottom:8px">友情链接 <a href="https://farewane.site" target="_blank" rel="noopener">farewane</a> ｜ <a href="https://github.com/kapi403" target="_blank" rel="noopener">GitHub</a></div>'
 
 # ---------- 侧边栏 ----------
 aside:
-  enable: true
+  enable: false
   card_author:
     enable: true
     description: 记录一些东西，慢慢写
@@ -122,9 +122,6 @@ aside:
       icon: fab fa-github
       text: GitHub
       link: https://github.com/kapi403
-  card_announcement:
-    enable: true
-    content: 慢慢来，比较快。
   card_recent_post:
     enable: true
     limit: 5
@@ -137,3 +134,10 @@ code_blocks:
   copy: true
   language: true
   shrink: false
+
+# ---------- 自定义样式（整页背景图 + 只留背景）----------
+inject:
+  head:
+    - '<style>html{background-color:#141414 !important;}body{background:url("/img/banner.jpg") no-repeat center center fixed !important;background-size:cover !important;background-color:#141414 !important;}#page-header,#page-header.full_page{background:none !important;transition:none !important;}#page-header::before{display:none !important;content:none !important;}#nav,#recent-posts,#aside-content,#pagination,#rightside,.scroll-down-effects{display:none !important;}#footer{background:transparent !important;position:relative;z-index:2;}#footer,#footer a{color:#e8e8e8 !important;}#content-inner{background:transparent !important;position:relative;z-index:2;}#site-title{font-family:Georgia,serif !important;font-style:italic !important;font-weight:400 !important;color:transparent !important;font-size:5em !important;letter-spacing:1px;text-align:left !important;position:relative;}#site-title::before{content:"kapi";position:absolute;left:0;top:0;color:#fff;font-size:1em;white-space:nowrap;}#site-subtitle{text-align:left !important;}#site-subtitle::before{content:"网络空间安全学生";display:block;color:rgba(255,255,255,0.92);text-align:left;line-height:1.5;text-shadow:2px 2px 4px rgba(0,0,0,0.25);}#site-info{text-align:left !important;padding-left:0 !important;left:0 !important;position:relative;z-index:2;}body::after{content:"";position:fixed;left:0;right:0;top:34vh;bottom:0;background:linear-gradient(to bottom,rgba(0,0,0,0) 0%,rgba(0,0,0,0.42) 10vh,rgba(0,0,0,0.42) 100%);pointer-events:none;z-index:1;}#page-header::after{display:none !important;}#site_social_icons{display:block !important;text-align:left !important;margin:8px 0 0 !important;}#footer,#footer .footer-inner{text-align:left !important;padding-left:0 !important;}#footer .framework-info{display:none !important;}#site-desc{font-size:1.15em;color:rgba(255,255,255,0.92);text-align:left;line-height:1.5;margin:2px 0 4px;text-shadow:2px 2px 4px rgba(0,0,0,0.25);}@media(max-width:768px){#site-title{font-size:3em !important;}#site-info{padding-left:12px !important;}}@media(min-width:768px){#site-desc{font-size:1.72em;}}#site-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;justify-content:flex-start;}.site-link-box{display:flex;flex-direction:column;align-items:center;justify-content:center;width:84px;height:84px;background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.28);border-radius:12px;color:#fff;text-decoration:none;backdrop-filter:blur(6px);transition:all .2s;font-size:13px;}.site-link-box i{font-size:22px;margin-bottom:5px;}.site-link-box:hover{background:rgba(255,255,255,0.3);transform:translateY(-3px);}#page,#archive,#category,.post,.post-content,.recent-post-item,.card-widget{background:rgba(16,16,16,0.58) !important;backdrop-filter:blur(10px);}#page,#archive,#category,.post,.post-content,.recent-post-item,.card-widget,#page a,#archive a,#category a,.recent-post-item a,.post-title,.recent-post-info .article-title,.article-sort-title{color:#e8e8e8 !important;}</style>'
+  bottom:
+    - '<script>var __s=document.getElementById("site_social_icons");if(__s){var __L=[["fas fa-newspaper","周报","/categories/周报/"],["fas fa-book","笔记","/categories/笔记/"],["fas fa-gamepad","小游戏","/games/"],["fas fa-user","关于我","/about/"]];var __b=document.createElement("div");__b.id="site-links";for(var __i=0;__i<__L.length;__i++){var __a=document.createElement("a");__a.className="site-link-box";__a.href=__L[__i][2];if(__L[__i][2].indexOf("http")===0){__a.target="_blank";__a.rel="noopener";}__a.innerHTML="<i class=\""+__L[__i][0]+"\"></i><span>"+__L[__i][1]+"</span>";__b.appendChild(__a);}__s.parentNode.insertBefore(__b,__s.nextSibling);}</script>'
