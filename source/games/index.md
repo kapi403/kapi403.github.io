@@ -12,7 +12,7 @@ description: 目前只有一个能玩的小游戏（2048），是 vibe coding �
     <span class="game-icon">🎮</span>
     <span class="game-text">
       <span class="game-title">2048</span>
-      <span class="game-desc">点开即玩 · 方向键或滑动</span>
+      <span class="game-desc">点开即玩 · 键盘或滑动都能玩</span>
     </span>
   </a>
 </div>
@@ -61,5 +61,10 @@ description: 目前只有一个能玩的小游戏（2048），是 vibe coding �
 .game-desc {
   font-size: 12px;
   color: rgba(255, 255, 255, 0.72);
+}
+/* 手机竖屏：卡片撑满一列 */
+@media (max-width: 768px) {
+  .game-list { display: block; }
+  .game-card { width: 100%; min-width: 0; }
 }
 </style>

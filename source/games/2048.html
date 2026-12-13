@@ -6,20 +6,24 @@
 <title>2048 - kapi的小游戏</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; }
   body {
     background: #141414;
     color: #eee;
     font-family: -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
     display: flex; justify-content: center; align-items: center;
-    min-height: 100vh; padding: 20px;
-    touch-action: none;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 20px;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
   }
   .wrap { width: 100%; max-width: 420px; }
   .head {
     display: flex; align-items: center; justify-content: space-between;
     margin-bottom: 14px; gap: 10px;
   }
-  h1 { font-size: 26px; font-weight: 700; letter-spacing: 1px; }
+  h1 { font-size: 26px; font-weight: 700; letter-spacing: 1px; white-space: nowrap; }
   .score {
     background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15);
     border-radius: 8px; padding: 6px 12px; font-size: 13px; white-space: nowrap;
@@ -27,19 +31,26 @@
   .score span { font-weight: 700; color: #f5c542; }
   #restart {
     background: #4285f4; border: none; color: #fff; border-radius: 8px;
-    padding: 8px 14px; font-size: 14px; cursor: pointer;
+    padding: 8px 14px; font-size: 14px; cursor: pointer; white-space: nowrap;
   }
   #restart:hover { background: #3367d6; }
   #restart:active { background: #2a5bd0; }
   .board {
     display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
     background: rgba(255,255,255,.06); border-radius: 12px; padding: 10px;
-    aspect-ratio: 1 / 1;
+    width: 100%; aspect-ratio: 1 / 1;
+    max-width: min(100%, calc(100vh - 170px));
+    max-width: min(100%, calc(100dvh - 170px));
+    margin: 0 auto;
+    touch-action: none;
+    user-select: none; -webkit-user-select: none;
+    container-type: inline-size;
   }
   .cell {
     display: flex; justify-content: center; align-items: center;
     border-radius: 8px; background: rgba(255,255,255,.05);
-    font-size: 26px; font-weight: 700; color: #fff;
+    font-size: 26px; font-size: min(26px, 8.5cqw);
+    font-weight: 700; color: #fff;
     transition: background .1s;
   }
   .cell.v2    { background: #3c3a36; }
@@ -62,8 +73,39 @@
     color: #ddd; font-size: 14px; text-decoration: none;
     transition: background .2s ease, transform .2s ease;
     z-index: 10;
+    -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
   }
   .back:hover { background: rgba(255,255,255,.18); transform: translateX(-2px); }
+
+  /* 窄屏（手机竖屏） */
+  @media (max-width: 420px) {
+    body { padding: 12px; }
+    h1 { font-size: 22px; letter-spacing: 0.5px; }
+    .score { font-size: 12px; padding: 5px 10px; }
+    #restart { padding: 7px 12px; font-size: 13px; }
+    .head { margin-bottom: 10px; }
+    .board {
+      gap: 8px; padding: 8px;
+      max-width: min(100%, calc(100vh - 150px));
+      max-width: min(100%, calc(100dvh - 150px));
+    }
+    .tip { font-size: 12px; margin-top: 10px; }
+    .back { top: 10px; left: 10px; padding: 6px 12px; font-size: 13px; }
+  }
+
+  /* 矮屏（手机横屏）：棋盘按高度收缩，给返回入口留出上方空间 */
+  @media (max-height: 520px) {
+    body { padding: 44px 10px 10px; }
+    .wrap { max-width: min(420px, calc(100vh - 140px)); max-width: min(420px, calc(100dvh - 140px)); }
+    .head { margin-bottom: 8px; }
+    .board {
+      gap: 8px; padding: 8px;
+      max-width: min(100%, calc(100vh - 140px));
+      max-width: min(100%, calc(100dvh - 140px));
+    }
+    .tip { margin-top: 8px; }
+    .back { top: 8px; left: 8px; padding: 5px 10px; font-size: 12px; }
+  }
 </style>
 </head>
 <body>
@@ -193,6 +235,11 @@
   });
 
   document.getElementById('restart').addEventListener('click', init);
+
+  // 触摸设备上把提示改成滑动说法
+  if (window.matchMedia && window.matchMedia('(hover: none)').matches) {
+    document.querySelector('.tip').textContent = '在棋盘上滑动 · 合并相同数字';
+  }
 
   init();
 })();
